@@ -49,6 +49,16 @@ revoke all on function public.unfollow_artist(uuid) from public, anon;
 grant execute on function public.follow_artist(uuid) to authenticated;
 grant execute on function public.unfollow_artist(uuid) to authenticated;
 
+-- Public artist follower totals are exposed only to authenticated users.
+-- SECURITY DEFINER is required because follower rows are private to their participants.
+create or replace function public.get_artist_follower_count(p_artist_id uuid)
+returns bigint language sql stable security definer set search_path = ''
+as $
+  select count(*) from public.artist_follows where artist_id = p_artist_id;
+$;
+revoke all on function public.get_artist_follower_count(uuid) from public, anon;
+grant execute on function public.get_artist_follower_count(uuid) to authenticated;
+
 create table if not exists public.dm_conversations (
   id uuid primary key default gen_random_uuid(),
   conversation_type text not null check (conversation_type in ('direct','group')),
