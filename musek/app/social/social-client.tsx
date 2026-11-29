@@ -54,11 +54,12 @@ export default function SocialClient({ userId, displayName, accountType, avatarU
     setVideoSessionKey((key) => key + 1);
   }, []);
   const handleGuestStageClosed = useCallback(async () => {
-    // Leaving the stage must not leave the LIVE room. Keep the guest's
-    // LiveKit connection mounted so they can continue watching the host
-    // and using chat; stop both camera and microphone publication.
+    // Leaving the stage keeps the guest in watch/chat mode. Stop local media
+    // and refresh the LiveKit token so publishing permission is revoked.
     try { await liveCameraControl?.disableMedia(); } catch {
-      // Stage membership is still cleared server-side if media shutdown fails.
+      // Refresh the token even if local device shutdown reports an error.
+    } finally {
+      setVideoSessionKey((key) => key + 1);
     }
   }, [liveCameraControl]);
   useEffect(() => {
