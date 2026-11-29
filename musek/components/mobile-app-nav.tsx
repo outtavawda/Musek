@@ -8,6 +8,7 @@ const items = [
   { href: "/", label: "Home", icon: "⌂", match: (path: string) => path === "/" },
   { href: "/discover-music", label: "Discover", icon: "⌕", match: (path: string) => path.startsWith("/discover") },
   { href: "/social", label: "Social", icon: "◎", match: (path: string) => path === "/social" },
+  { href: "/messages", label: "Messages", icon: "✉", match: (path: string) => path.startsWith("/messages") },
   { href: "/social#live-rooms", label: "Live", icon: "◉", match: (path: string) => path === "/social" },
   { href: "/buy-coins", label: "Wallet", icon: "◇", match: (path: string) => path.startsWith("/buy-coins") || path.startsWith("/withdrawals") },
 ];
@@ -63,7 +64,7 @@ export default function MobileAppNav() {
             right: 0;
             bottom: 0;
             display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
+            grid-template-columns: repeat(6, minmax(0, 1fr));
             gap: 2px;
             padding: 9px 8px calc(9px + env(safe-area-inset-bottom));
             border-top: 1px solid #e9e1d2;
