@@ -127,19 +127,24 @@ as $$
 $$;
 create or replace function private.can_send_dm(p_conversation_id uuid, p_sender_id uuid)
 returns boolean language sql stable security definer set search_path = ''
-as $$
-  select auth.uid() = p_sender_id and private.is_dm_member(p_conversation_id)
+as $
+  select auth.uid() = p_sender_id
+    and private.is_dm_member(p_conversation_id)
     and not exists (
-      select 1 from public.dm_conversation_members mine
+      select 1
+      from public.dm_conversations c
+      join public.dm_conversation_members mine on mine.conversation_id = c.id
       join public.dm_conversation_members other
         on other.conversation_id = mine.conversation_id and other.user_id <> mine.user_id
       join public.dm_user_blocks b
         on (b.blocker_id = mine.user_id and b.blocked_id = other.user_id)
         or (b.blocker_id = other.user_id and b.blocked_id = mine.user_id)
-      where mine.conversation_id = p_conversation_id and mine.user_id = p_sender_id
-        and mine.left_at is null and other.left_at is null
+      where c.id = p_conversation_id
+        and c.conversation_type = 'direct'
+        and mine.user_id = p_sender_id and mine.left_at is null
+        and other.left_at is null
     );
-$$;
+$;
 revoke all on function private.is_dm_member(uuid) from public, anon;
 revoke all on function private.can_send_dm(uuid,uuid) from public, anon;
 grant execute on function private.is_dm_member(uuid) to authenticated;
