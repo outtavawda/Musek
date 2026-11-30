@@ -1244,3 +1244,18 @@ a { text-decoration-color: rgba(198,154,53,.45); }
 .yasuh-artist-theme [class*="shadow-[0_0_"] {
   box-shadow: 0 12px 34px rgba(120,88,25,.10) !important;
 }
+
+
+/* Artist My Music page: complete white-and-gold palette without changing layout or behaviour. */
+.yasuh-library-theme { background:#fff!important; color:#24211b!important; }
+.yasuh-library-theme [class*="bg-[#"], .yasuh-library-theme [class*="bg-black/"], .yasuh-library-theme [class*="bg-white/"], .yasuh-library-theme [class*="bg-purple-"] { background-color:#fffaf0!important; }
+.yasuh-library-theme [class*="bg-gradient-to-"] { background:linear-gradient(125deg,#fff 0%,#fffaf0 60%,#f7efdd 100%)!important; }
+.yasuh-library-theme [class*="text-white"] { color:#24211b!important; }
+.yasuh-library-theme [class*="text-purple-"], .yasuh-library-theme [class*="text-fuchsia-"] { color:#805f19!important; }
+.yasuh-library-theme [class*="text-gray-300"], .yasuh-library-theme [class*="text-gray-400"], .yasuh-library-theme [class*="text-gray-500"], .yasuh-library-theme [class*="text-gray-600"] { color:#625b50!important; }
+.yasuh-library-theme [class*="border-purple-"], .yasuh-library-theme [class*="border-white/"] { border-color:#e9e1d2!important; }
+.yasuh-library-theme [class*="bg-purple-"] { background:linear-gradient(110deg,#e4c477,#b88b2b)!important; color:#24211b!important; }
+.yasuh-library-theme [class*="focus:border-purple-"]:focus { border-color:#b88b2b!important; }
+.yasuh-library-theme input,.yasuh-library-theme textarea,.yasuh-library-theme select { background:#fff!important;color:#24211b!important;border-color:#e9e1d2!important; }
+.yasuh-library-theme input::placeholder,.yasuh-library-theme textarea::placeholder { color:#81796d!important; }
+.yasuh-library-theme [class*="file:bg-purple-"]::file-selector-button { background:#f3e5bf!important;color:#805f19!important; }
