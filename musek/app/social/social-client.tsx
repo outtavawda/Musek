@@ -407,7 +407,7 @@ export default function SocialClient({ userId, displayName, accountType, avatarU
         {selected && <section className="yasuh-live-stage fixed inset-0 z-[100] flex h-[100dvh] flex-col overflow-hidden bg-[#05040a] text-white">
           <div className="absolute inset-0">
             {(selected.host_id === userId || guestLiveKitEnabled) && <LiveVideoRoom key={videoSessionKey} roomId={selected.id} hostId={selected.host_id} displayName={displayName} hostName={selected.host_name} onCameraControl={handleLiveCameraControl}/>} 
-            {selected.host_id === userId && <LiveRoomJoinRequests roomId={selected.id} hostId={selected.host_id} userId={userId}/>}
+            {selected.host_id === userId && <LiveRoomJoinRequests roomId={selected.id} hostId={selected.host_id} userId={userId} onApproved={handleGuestStageApproved} onStageClosed={handleGuestStageClosed}/>}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/90"/>
             {selected.host_id !== userId && hostSecondsLeft !== null && <div role="status" className="absolute left-1/2 top-20 z-20 -translate-x-1/2 rounded-full border border-amber-300/30 bg-black/75 px-4 py-2 text-center text-xs font-bold text-amber-100 shadow-xl backdrop-blur">Host is away · LIVE ends in {Math.floor(hostSecondsLeft / 60)}:{String(hostSecondsLeft % 60).padStart(2, "0")} unless they return</div>}
           </div>
