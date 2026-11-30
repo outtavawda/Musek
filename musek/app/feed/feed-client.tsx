@@ -397,6 +397,35 @@ export default function FeedClient({
         .feed-empty{max-width:700px;margin:40px auto;padding:42px 24px;text-align:center;border:1px solid rgba(192,132,252,.2);border-radius:22px;background:#15101d;color:#c4b5d4}
         @media(max-width:760px){.musek-feed{padding:0 12px 24px}.feed-topbar{height:66px}.feed-intro{padding:24px 2px 18px;align-items:flex-start;flex-direction:column;gap:12px}.feed-intro h1{font-size:34px}.feed-list{height:calc(100svh - 205px);min-height:560px;gap:14px}.feed-card{grid-template-columns:1fr;grid-template-rows:280px auto;min-height:0}.feed-art{min-height:280px}.feed-art-title{left:18px;bottom:17px}.feed-art-title strong{font-size:28px}.feed-details{padding:18px;overflow:visible}.feed-track-name{font-size:22px}.feed-nav a{padding:9px 12px}.feed-pill{font-size:11px}}
         @media(max-width:420px){.feed-logo{font-size:22px}.feed-nav{gap:6px}.feed-nav a{font-size:11px;padding:8px 10px}.feed-list{height:calc(100svh - 215px)}.feed-card{grid-template-rows:240px auto}.feed-art{min-height:240px}.feed-details{padding:15px}.feed-actions button,.feed-actions a{padding:9px 10px;font-size:11px}}
+
+        /* YASUH Music Feed: gold + white palette only; preserve all layout and behavior. */
+        .musek-feed{background:#fff;color:#24211b}
+        .feed-topbar{border-bottom-color:#e9e1d2}
+        .feed-nav a{color:#805f19;border-color:#e5d4ad;background:#fffaf0}
+        .feed-intro h1,.feed-track-name{color:#24211b}
+        .feed-kicker{color:#8f6818}
+        .feed-intro p{color:#70695d}
+        .feed-pill{border-color:#e5d4ad;background:#fffaf0;color:#805f19}
+        .feed-status{color:#805f19}
+        .feed-list{scrollbar-color:#c69a35 #f6f1e6}
+        .feed-card{border-color:#e5d4ad;background:#fff;box-shadow:0 12px 36px rgba(70,55,25,.10)}
+        .feed-art{background:linear-gradient(135deg,#f7edcf,#fffaf0)}
+        .feed-art-tag{border-color:rgba(255,255,255,.55);background:rgba(45,35,15,.52);color:#fff}
+        .feed-art-title{color:#fff}
+        .feed-art-title small{color:#fff4d4}
+        .feed-details{background:#fff;color:#24211b}
+        .feed-reason{color:#805f19;background:#fff8e8;border-color:#e5d4ad}
+        .feed-artist{color:#625d54}
+        .feed-genre{color:#81796d}
+        .feed-actions button,.feed-actions a{border-color:#e5d4ad;background:#fffaf0;color:#604b20}
+        .feed-actions .feed-like{background:linear-gradient(135deg,#c69a35,#a77b22);border-color:#a77b22;color:#fff}
+        .feed-actions .feed-skip{background:#fbf5e7;color:#805f19}
+        .feed-counts{color:#70695d}
+        .feed-audio{accent-color:#c69a35}
+        .feed-empty{border-color:#e5d4ad;background:#fffaf0;color:#70695d}
+        .feed-empty h2{color:#24211b!important}
+        .feed-empty>div{color:#a77b22!important}
+        @media(max-width:760px){.musek-feed{background:#fff}}
       `}</style>
 
       <header className="feed-topbar">
