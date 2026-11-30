@@ -97,7 +97,6 @@ export default async function GiftHistoryPage() {
                     <div className="min-w-0">
                       <h3 className="font-bold">{Number(gift.coins).toLocaleString()} coins</h3>
                       <p className="mt-1 text-xs text-gray-400">{isArtist ? "Gift received" : "Gift sent"} · {new Date(gift.created_at).toLocaleString()}</p>
-                      <p className="mt-1 text-xs text-gray-500">Creator share: CAD ${Number(gift.creator_share_cad).toFixed(2)} <span className="px-1 text-gray-700">·</span> YASUH share: CAD ${Number(gift.musek_share_cad).toFixed(2)}</p>
                     </div>
                   </div>
                   <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
