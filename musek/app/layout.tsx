@@ -6,6 +6,7 @@ import MusekPlaybackProvider from "@/components/music-playback-provider";
 import PwaRegistration from "@/components/pwa-registration";
 import PwaInstallPrompt from "@/components/pwa-install-prompt";
 import NativeDeepLinkHandler from "@/components/native-deep-link-handler";
+import InactivitySessionGuard from "@/components/inactivity-session-guard";
 
 export const metadata: Metadata = {
   title: "YASUH — Music, creators & community",
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <MusekPlaybackProvider>
           <GlobalNotifications />
+          <InactivitySessionGuard />
           {children}
           <MobileAppNav />
           <PwaRegistration />
