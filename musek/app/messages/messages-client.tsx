@@ -15,6 +15,7 @@ export default function MessagesClient({ userId, initialName }: { userId: string
   const supabase = useMemo(() => createClient(), []);
   const [profileMap, setProfileMap] = useState<Record<string, Profile>>({});
   const [followed, setFollowed] = useState<Profile[]>([]);
+  const [isArtist, setIsArtist] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -68,11 +69,20 @@ export default function MessagesClient({ userId, initialName }: { userId: string
   }, [supabase, userId]);
 
   const loadFollowed = useCallback(async () => {
-    const { data: follows, error } = await supabase.from("artist_follows").select("artist_id").eq("fan_id", userId);
-    if (error) { setNotice("Follow list unavailable: " + error.message); return; }
-    const ids = (follows || []).map((f: any) => f.artist_id);
+    const { data: ownProfile, error: profileError } = await supabase
+      .from("user_profiles").select("account_type").eq("id", userId).maybeSingle();
+    if (profileError) { setNotice("Could not identify your account type: " + profileError.message); return; }
+    const artistMode = ownProfile?.account_type === "artist";
+    setIsArtist(artistMode);
+    const { data: follows, error } = artistMode
+      ? await supabase.from("artist_follows").select("fan_id").eq("artist_id", userId)
+      : await supabase.from("artist_follows").select("artist_id").eq("fan_id", userId);
+    if (error) { setNotice("Connection list unavailable: " + error.message); return; }
+    const ids = (follows || []).map((f: any) => artistMode ? f.fan_id : f.artist_id);
     if (!ids.length) { setFollowed([]); return; }
-    const { data } = await supabase.from("user_profiles").select("id,display_name,artist_name,avatar_url,account_type").in("id", ids);
+    const { data, error: peopleError } = await supabase.from("user_profiles")
+      .select("id,display_name,artist_name,avatar_url,account_type").in("id", ids);
+    if (peopleError) { setNotice("Could not load connected members: " + peopleError.message); return; }
     const people = (data || []) as Profile[];
     setFollowed(people);
     setProfileMap(current => ({ ...current, ...Object.fromEntries(people.map(p => [p.id, p])) }));
@@ -153,7 +163,7 @@ export default function MessagesClient({ userId, initialName }: { userId: string
       <div className="mx-auto max-w-6xl">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div><h1 className="mt-2 text-4xl font-black tracking-tight">Messages<span className="text-[#c69a35]">.</span></h1><p className="mt-2 text-sm text-[#70695d]">Private conversations with artists you follow.</p></div>
-          <button className={goldButton} onClick={() => setGroupOpen(v => !v)}>＋ New group</button>
+          {!isArtist && <button className={goldButton} onClick={() => setGroupOpen(v => !v)}>＋ New group</button>}
         </header>
         {notice && <p role="status" className="mb-4 rounded-xl border border-[#e5d4ad] bg-[#fbf8f0] px-4 py-3 text-sm text-[#805f19]">{notice}</p>}
         {groupOpen && <section className={panel + " mb-5 p-5"}>
@@ -165,12 +175,12 @@ export default function MessagesClient({ userId, initialName }: { userId: string
         </section>}
         <div className="grid min-h-[620px] gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
           <aside className={panel + " overflow-hidden"}>
-            <div className="border-b border-[#eee7d8] p-4"><h2 className="font-extrabold">Your conversations</h2><p className="mt-1 text-xs text-[#8a8172]">Start a chat with an artist you follow</p></div>
+            <div className="border-b border-[#eee7d8] p-4"><h2 className="font-extrabold">Your conversations</h2><p className="mt-1 text-xs text-[#8a8172]">{isArtist ? "Message fans who follow you" : "Start a chat with an artist you follow"}</p></div>
             <div className="max-h-[300px] overflow-y-auto border-b border-[#eee7d8] p-3">
-              {followed.length === 0 ? <p className="p-3 text-xs text-[#8a8172]">Follow artists to start a private conversation.</p> : followed.map(person => <button key={person.id} onClick={() => startDirect(person.id)} className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm hover:bg-[#fbf8f0]"><span className="font-semibold">{display(person)}</span><span className="text-xs text-[#9b741e]">Message →</span></button>)}
+              {followed.length === 0 ? <p className="p-3 text-xs text-[#8a8172]">{isArtist ? "Fans who follow you will appear here." : "Follow artists to start a private conversation."}</p> : followed.map(person => <button key={person.id} onClick={() => startDirect(person.id)} className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm hover:bg-[#fbf8f0]"><span className="font-semibold">{display(person)}</span><span className="text-xs text-[#9b741e]">Message →</span></button>)}
             </div>
             <div className="max-h-[390px] overflow-y-auto p-2">
-              {loading ? <p className="p-4 text-sm text-[#8a8172]">Loading conversations…</p> : conversations.length === 0 ? <p className="p-4 text-sm text-[#8a8172]">No messages yet. Choose an artist above or create a group.</p> : conversations.map(c => <button key={c.id} onClick={() => setSelected(c.id)} className={"mb-1 flex w-full items-center justify-between rounded-xl p-3 text-left " + (selected === c.id ? "bg-[#fbf3dc]" : "hover:bg-[#fbf8f0]")}><span className="min-w-0"><span className="block truncate text-sm font-bold">{c.label}</span><span className="text-[11px] text-[#8a8172]">{c.conversation_type === "group" ? "Group chat" : "Private chat"}</span></span>{c.unread > 0 && <span className="ml-2 rounded-full bg-[#c69a35] px-2 py-1 text-[10px] font-black text-white">{c.unread}</span>}</button>)}
+              {loading ? <p className="p-4 text-sm text-[#8a8172]">Loading conversations…</p> : conversations.length === 0 ? <p className="p-4 text-sm text-[#8a8172]">{isArtist ? "No messages yet. Choose a fan above to start a conversation." : "No messages yet. Choose an artist above or create a group."}</p> : conversations.map(c => <button key={c.id} onClick={() => setSelected(c.id)} className={"mb-1 flex w-full items-center justify-between rounded-xl p-3 text-left " + (selected === c.id ? "bg-[#fbf3dc]" : "hover:bg-[#fbf8f0]")}><span className="min-w-0"><span className="block truncate text-sm font-bold">{c.label}</span><span className="text-[11px] text-[#8a8172]">{c.conversation_type === "group" ? "Group chat" : "Private chat"}</span></span>{c.unread > 0 && <span className="ml-2 rounded-full bg-[#c69a35] px-2 py-1 text-[10px] font-black text-white">{c.unread}</span>}</button>)}
             </div>
           </aside>
           <section className={panel + " flex min-h-[620px] flex-col overflow-hidden"}>
@@ -180,7 +190,7 @@ export default function MessagesClient({ userId, initialName }: { userId: string
                 {messages.length === 0 ? <div className="grid h-full min-h-[280px] place-items-center text-center"><div><p className="text-lg font-extrabold">Start the conversation</p><p className="mt-1 text-sm text-[#8a8172]">Your messages are visible only to members of this chat.</p></div></div> : messages.map(message => <div key={message.id} className={"flex " + (message.sender_id === userId ? "justify-end" : "justify-start")}><div className={"max-w-[82%] rounded-2xl px-4 py-3 " + (message.sender_id === userId ? "bg-[#f4e8c7] text-[#3d321b]" : "border border-[#eee7d8] bg-white")}><p className="whitespace-pre-wrap break-words text-sm">{message.deleted_at ? "This message was removed." : message.body}</p><div className="mt-2 flex items-center justify-between gap-4"><span className="text-[10px] text-[#8a8172]">{message.sender_id === userId ? "You" : display(profileMap[message.sender_id])} · {new Date(message.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>{message.sender_id !== userId && <button onClick={() => reportMessage(message)} className="text-[10px] text-[#9b741e] underline">Report</button>}</div></div></div>)}
               </div>
               <form onSubmit={sendMessage} className="flex gap-2 border-t border-[#eee7d8] bg-white p-3 sm:p-4"><input value={draft} onChange={e => setDraft(e.target.value)} maxLength={4000} placeholder="Write a private message…" className="min-w-0 flex-1 rounded-xl border border-[#e9e1d2] px-4 py-3 text-sm outline-none focus:border-[#c69a35]" /><button disabled={!draft.trim() || sending} className={goldButton}>{sending ? "Sending…" : "Send"}</button></form>
-            </> : <div className="grid flex-1 place-items-center p-8 text-center"><div><div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#fbf3dc] text-3xl text-[#9b741e]">✉</div><h2 className="mt-4 text-xl font-extrabold">Your private inbox</h2><p className="mt-2 max-w-sm text-sm leading-6 text-[#70695d]">Choose an artist you follow to start a one-on-one chat, or create a group conversation.</p><p className="mt-3 text-xs text-[#9b741e]">Signed in as {initialName}</p></div></div>}
+            </> : <div className="grid flex-1 place-items-center p-8 text-center"><div><div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#fbf3dc] text-3xl text-[#9b741e]">✉</div><h2 className="mt-4 text-xl font-extrabold">Your private inbox</h2><p className="mt-2 max-w-sm text-sm leading-6 text-[#70695d]">{isArtist ? "Choose a fan who follows you to start a one-on-one chat." : "Choose an artist you follow to start a one-on-one chat, or create a group conversation."}</p><p className="mt-3 text-xs text-[#9b741e]">Signed in as {initialName}</p></div></div>}
           </section>
         </div>
       </div>
