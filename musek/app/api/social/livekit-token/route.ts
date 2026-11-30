@@ -113,7 +113,7 @@ export async function POST(request: Request) {
           deploymentBranch: process.env.VERCEL_GIT_COMMIT_REF || "unknown",
           deploymentCommit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "unknown",
           livekitUrlPresent: Boolean(livekitUrlSetting?.trim()),
-          livekitUrlScheme: livekitUrlSetting?.trim().match(/^([a-z][a-z0-9+.-]*):\\/\\//i)?.[1]?.toLowerCase() || "unknown",
+          livekitUrlScheme: livekitUrlSetting?.trim().split("://", 1)[0]?.toLowerCase() || "unknown",
         },
       }, { status: 503 });
     }
