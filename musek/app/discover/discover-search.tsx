@@ -128,7 +128,7 @@ export default function DiscoverSearch({ profiles }: { profiles: Profile[] }) {
       `}</style>
 
       <section className="discoverHero">
-        <p className="discoverKicker">YASUH • ARTIST DISCOVERY</p>
+        <p className="discoverKicker">ARTIST DISCOVERY</p>
         <h2>Find the sound<br />you <span>haven’t heard</span><br />yet.</h2>
         <p className="discoverLead">Explore independent artists, discover fresh genres and connect with the people shaping what comes next.</p>
         <div className="discoverStats">
