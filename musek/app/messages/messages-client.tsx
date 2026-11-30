@@ -162,7 +162,7 @@ export default function MessagesClient({ userId, initialName }: { userId: string
     <main className="min-h-screen bg-[radial-gradient(ellipse_at_15%_0%,rgba(198,154,53,.10),transparent_32%),#fff] px-3 pb-24 pt-8 text-[#24211b] sm:px-6">
       <div className="mx-auto max-w-6xl">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div><h1 className="mt-2 text-4xl font-black tracking-tight">Messages<span className="text-[#c69a35]">.</span></h1><p className="mt-2 text-sm text-[#70695d]">Private conversations with artists you follow.</p></div>
+          <div><h1 className="mt-2 text-4xl font-black tracking-tight">Messages<span className="text-[#c69a35]">.</span></h1><p className="mt-2 text-sm text-[#70695d]">{isArtist ? "Private conversations with fans who follow you" : "Private conversations with artists you follow"}</p></div>
           {!isArtist && <button className={goldButton} onClick={() => setGroupOpen(v => !v)}>＋ New group</button>}
         </header>
         {notice && <p role="status" className="mb-4 rounded-xl border border-[#e5d4ad] bg-[#fbf8f0] px-4 py-3 text-sm text-[#805f19]">{notice}</p>}
