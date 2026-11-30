@@ -56,10 +56,7 @@ export default async function HomePage() {
           {user ? (
             <Link href={dashboardHref} className="shrink-0 rounded-full bg-purple-600 px-3 py-2.5 text-[11px] font-bold shadow-lg shadow-purple-950/40 transition hover:bg-purple-500 sm:px-5 sm:text-sm">Dashboard</Link>
           ) : (
-            <>
-              <Link href="/login" className="text-xs text-gray-300 transition hover:text-white sm:text-sm">Log in</Link>
-              <Link href="/signup" className="shrink-0 rounded-full bg-purple-600 px-3 py-2.5 text-[11px] font-bold shadow-lg shadow-purple-950/40 transition hover:bg-purple-500 sm:px-5 sm:text-sm">Join YASUH</Link>
-            </>
+            <Link href="/signup" className="shrink-0 rounded-full bg-purple-600 px-3 py-2.5 text-[11px] font-bold shadow-lg shadow-purple-950/40 transition hover:bg-purple-500 sm:px-5 sm:text-sm">Join YASUH</Link>
           )}
         </div>
       </nav>
