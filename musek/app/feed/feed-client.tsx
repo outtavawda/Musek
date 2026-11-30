@@ -400,9 +400,7 @@ export default function FeedClient({
       `}</style>
 
       <header className="feed-topbar">
-        <nav className="feed-nav" aria-label="Music navigation">
-          <Link href="/discover-music">Discover Music</Link>
-        </nav>
+
       </header>
 
       <section className="feed-intro">
