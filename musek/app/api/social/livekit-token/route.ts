@@ -47,11 +47,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "This live room is no longer available." }, { status: 404 });
     }
 
-    const livekitUrl = process.env.LIVEKIT_URL;
+    const configuredLivekitUrl = process.env.LIVEKIT_URL;
     const apiKey = process.env.LIVEKIT_API_KEY;
     const apiSecret = process.env.LIVEKIT_API_SECRET;
     const missingSettings = [
-      ["LIVEKIT_URL", livekitUrl],
+      ["LIVEKIT_URL", configuredLivekitUrl],
       ["LIVEKIT_API_KEY", apiKey],
       ["LIVEKIT_API_SECRET", apiSecret],
     ]
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
       const deploymentBranch = process.env.VERCEL_GIT_COMMIT_REF || "unknown";
       const deploymentCommit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "unknown";
       const settingStatus = {
-        LIVEKIT_URL: Boolean(livekitUrl?.trim()),
+        LIVEKIT_URL: Boolean(configuredLivekitUrl?.trim()),
         LIVEKIT_API_KEY: Boolean(apiKey?.trim()),
         LIVEKIT_API_SECRET: Boolean(apiSecret?.trim()),
       };
@@ -78,6 +78,25 @@ export async function POST(request: Request) {
         error: `Live video configuration is incomplete. Missing deployment setting(s): ${missingSettings.join(", ")}. Deployment: ${deploymentEnvironment}; branch: ${deploymentBranch}; commit: ${deploymentCommit}.`,
         missingSettings,
         diagnostic: { deploymentEnvironment, deploymentBranch, deploymentCommit, settingStatus },
+      }, { status: 503 });
+    }
+
+    // Browser LiveKit clients require ws:// or wss://. Normalize endpoints
+    // entered as http(s) in deployment settings before returning them.
+    let serverUrl = "";
+    try {
+      const endpoint = new URL(configuredLivekitUrl!.trim());
+      if (endpoint.protocol === "https:") endpoint.protocol = "wss:";
+      else if (endpoint.protocol === "http:") endpoint.protocol = "ws:";
+      if ((endpoint.protocol !== "wss:" && endpoint.protocol !== "ws:") || !endpoint.hostname) {
+        throw new Error("Unsupported LiveKit endpoint protocol.");
+      }
+      serverUrl = endpoint.toString();
+      while (serverUrl.endsWith("/")) serverUrl = serverUrl.slice(0, -1);
+    } catch {
+      return NextResponse.json({
+        error: "Live video server address is invalid. Set LIVEKIT_URL to the LiveKit WebSocket endpoint (wss://…).",
+        diagnostic: { deploymentEnvironment: process.env.VERCEL_ENV || "unknown" },
       }, { status: 503 });
     }
 
@@ -126,7 +145,7 @@ export async function POST(request: Request) {
       canPublishData: true,
     });
 
-    return NextResponse.json({ token: await token.toJwt(), serverUrl: livekitUrl, canPublish });
+    return NextResponse.json({ token: await token.toJwt(), serverUrl, canPublish });
   } catch (error) {
     console.error("MUSEK live video token error:", error);
     return NextResponse.json({ error: "Could not prepare your live video connection." }, { status: 500 });
