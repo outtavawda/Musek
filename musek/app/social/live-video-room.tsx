@@ -117,7 +117,13 @@ function CameraControlBridge({ canPublish, onCameraControl }: {
 
   const toggleMicrophone = useCallback(async () => {
     if (!canPublish) return;
-    await localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
+    // Use browser-native voice processing for clearer LIVE audio while
+    // keeping microphone mute independent from camera video.
+    await localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled, {
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+    });
   }, [canPublish, isMicrophoneEnabled, localParticipant]);
   const disableMedia = useCallback(async () => {
     if (!canPublish) return;
