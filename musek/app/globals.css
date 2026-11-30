@@ -1228,3 +1228,19 @@ a { text-decoration-color: rgba(198,154,53,.45); }
 .yasuh-gift-history-theme [class*="border-purple-"],
 .yasuh-gift-history-theme [class*="border-white/"] { border-color: #e9e1d2 !important; }
 .yasuh-gift-history-theme a[class*="hover:text-white"]:hover { color: #805f19 !important; }
+
+
+/* Finish neutralising legacy purple surfaces and inline purple hero washes. */
+.yasuh-artist-theme [class*="bg-fuchsia-"],
+.yasuh-artist-theme [class*="bg-purple-"],
+.yasuh-artist-theme [class*="bg-violet-"] {
+  background-color: #fbf6e9 !important;
+  color: #805f19 !important;
+}
+.yasuh-artist-theme [style*="radial-gradient"],
+.yasuh-artist-theme [style*="linear-gradient"] {
+  background: linear-gradient(125deg, #ffffff 0%, #fffaf0 62%, #f7efdd 100%) !important;
+}
+.yasuh-artist-theme [class*="shadow-[0_0_"] {
+  box-shadow: 0 12px 34px rgba(120,88,25,.10) !important;
+}
