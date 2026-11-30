@@ -10,6 +10,12 @@ const features = [
 
 export default async function HomePage() {
   const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: signedInProfile } = user
+    ? await supabase.from("user_profiles").select("account_type").eq("id", user.id).maybeSingle()
+    : { data: null };
+  const accountType = String(signedInProfile?.account_type || user?.user_metadata?.account_type || "fan").toLowerCase();
+  const dashboardHref = accountType === "artist" ? "/dashboard" : accountType === "label" ? "/label-dashboard" : "/fan-dashboard";
   const { data: profiles } = await supabase.from("user_profiles")
     .select("id, display_name, account_type, avatar_url, artist_name, label_name, bio, genres, location")
     .eq("is_public", true).in("account_type", ["artist", "label"]).order("display_name", { ascending: true });
@@ -39,14 +45,22 @@ export default async function HomePage() {
 
   return (
     <main className="yasuh-home-theme min-h-screen overflow-hidden bg-[#080811] text-white">
-      <nav className="relative z-20 mx-auto flex max-w-[1400px] items-center justify-between pl-[88px] pr-3 py-6 sm:pl-[150px] sm:pr-8 lg:pl-[170px] lg:pr-12">
-        
-        <div className="ml-auto flex min-w-0 items-center justify-end gap-2 sm:gap-7">
+      <nav className="relative z-20 mx-auto flex max-w-[1400px] items-center justify-between px-5 py-6 sm:px-8 lg:px-12">
+        <Link href="/" aria-label="YASUH home" className="shrink-0 text-2xl font-black tracking-[-0.07em] text-white transition hover:opacity-80">
+          YASUH<span className="text-amber-400">.</span>
+        </Link>
+        <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-7">
           <Link href="/feed" className="hidden text-sm text-gray-300 transition hover:text-white sm:block">Feed</Link>
           <Link href="/discover" className="text-xs text-gray-300 transition hover:text-white sm:text-sm">Discover</Link>
           <Link href="/discover-music" className="hidden text-sm text-gray-300 transition hover:text-white sm:block">Music</Link>
-          <Link href="/login" className="text-xs text-gray-300 transition hover:text-white sm:text-sm">Log in</Link>
-          <Link href="/signup" className="shrink-0 rounded-full bg-purple-600 px-3 py-2.5 text-[11px] font-bold shadow-lg shadow-purple-950/40 transition hover:bg-purple-500 sm:px-5 sm:text-sm">Join YASUH</Link>
+          {user ? (
+            <Link href={dashboardHref} className="shrink-0 rounded-full bg-purple-600 px-3 py-2.5 text-[11px] font-bold shadow-lg shadow-purple-950/40 transition hover:bg-purple-500 sm:px-5 sm:text-sm">Dashboard</Link>
+          ) : (
+            <>
+              <Link href="/login" className="text-xs text-gray-300 transition hover:text-white sm:text-sm">Log in</Link>
+              <Link href="/signup" className="shrink-0 rounded-full bg-purple-600 px-3 py-2.5 text-[11px] font-bold shadow-lg shadow-purple-950/40 transition hover:bg-purple-500 sm:px-5 sm:text-sm">Join YASUH</Link>
+            </>
+          )}
         </div>
       </nav>
 
