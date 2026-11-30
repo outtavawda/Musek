@@ -48,7 +48,7 @@ export default async function GiftHistoryPage() {
         <section className="relative mt-10 overflow-hidden rounded-[30px] border border-purple-400/20 bg-gradient-to-br from-[#24163b] via-[#171326] to-[#101019] p-7 sm:p-10">
           <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-purple-500/20 blur-[90px]" />
           <div className="relative">
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-purple-300">YASUH WALLET</p>
+            
             <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Gift history</h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-gray-300">{isArtist ? "A record of the support your fans have sent your way." : "A record of the gifts you have sent to support artists."}</p>
           </div>
