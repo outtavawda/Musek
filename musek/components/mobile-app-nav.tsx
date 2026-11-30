@@ -9,7 +9,6 @@ const items = [
   { href: "/discover-music", label: "Discover", icon: "⌕", match: (path: string) => path.startsWith("/discover") },
   { href: "/social", label: "Social", icon: "◎", match: (path: string) => path === "/social" },
   { href: "/messages", label: "Messages", icon: "✉", match: (path: string) => path.startsWith("/messages") },
-  { href: "/messages", label: "Messages", icon: "✉", match: (path: string) => path.startsWith("/messages") },
   { href: "/social#live-rooms", label: "Live", icon: "◉", match: (path: string) => path === "/social" },
   { href: "/buy-coins", label: "Wallet", icon: "◇", match: (path: string) => path.startsWith("/buy-coins") || path.startsWith("/withdrawals") },
 ];
