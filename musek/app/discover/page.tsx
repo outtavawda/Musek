@@ -17,10 +17,7 @@ export default async function DiscoverPage() {
 
   return (
     <main className="pageWrap yasuh-discover-theme" style={{ width: "100%", minHeight: "100vh", padding: "0 clamp(16px, 3vw, 48px) 48px", boxSizing: "border-box" }}>
-      <nav className="nav">
-        <Link className="brand" href="/">
-          YASUH<span>.</span>
-        </Link>
+      <nav className="nav justify-end">
         <Link className="secondaryButton" href="/dashboard">
           Dashboard
         </Link>
