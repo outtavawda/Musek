@@ -301,9 +301,6 @@ export default async function LabelDashboardPage() {
       <div className="mx-auto max-w-7xl px-6 py-10">
         <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-widest text-purple-400">
-              YASUH
-            </p>
             <h1 className="mt-2 text-3xl font-bold">
               Label Dashboard
             </h1>
