@@ -409,7 +409,7 @@ export default async function DashboardPage() {
                   {money(settledGiftEarnings)}
                 </h2>
                 <p className="mt-1 text-xs text-gray-400">
-                  Recorded creator share
+                  Settled gift earnings
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-3">
@@ -418,16 +418,6 @@ export default async function DashboardPage() {
                     <p className="mt-1 text-xl font-bold">
                       {settledGiftCoins.toLocaleString()}
                     </p>
-                  </div>
-                  <div className="rounded-xl bg-purple-500/10 px-4 py-3">
-                    <p className="text-xs text-purple-300">Creator share</p>
-                    <p className="mt-1 text-xl font-bold text-purple-300">
-                      70%
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-white/5 px-4 py-3">
-                    <p className="text-xs text-gray-400">YASUH share</p>
-                    <p className="mt-1 text-xl font-bold">30%</p>
                   </div>
                 </div>
               </div>
