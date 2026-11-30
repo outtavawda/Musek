@@ -40,8 +40,7 @@ export default async function GiftHistoryPage() {
   return (
     <main className="yasuh-gift-history-theme min-h-screen bg-[#080811] px-5 py-6 text-white sm:px-8 lg:px-12">
       <div className="mx-auto max-w-5xl">
-        <nav className="flex items-center justify-between">
-          <Link href="/" className="text-2xl font-black tracking-[-0.08em]">YASUH<span className="text-purple-400">.</span></Link>
+        <nav className="flex items-center justify-end">
           <Link href="/dashboard" className="rounded-full border border-white/10 bg-white/[0.04] px-5 py-2.5 text-sm font-semibold text-gray-200 transition hover:border-purple-400/40 hover:bg-purple-500/10">Dashboard</Link>
         </nav>
 
