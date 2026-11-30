@@ -312,12 +312,8 @@ export default async function FeedPage() {
   return (
     <main className="yasuh-feed-theme">
       <nav className="nav">
-        <Link className="brand" href="/">
-          YASUH<span>.</span>
-        </Link>
-
-        <Link className="secondaryButton" href="/discover">
-          Discover
+        <Link className="secondaryButton" href="/fan-dashboard">
+          My Dashboard
         </Link>
       </nav>
 
