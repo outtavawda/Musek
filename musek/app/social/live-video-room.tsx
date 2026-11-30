@@ -15,6 +15,7 @@ export type LiveCameraControl = {
   canPublish: boolean;
   quality: "1080p" | "4K";
   setQuality: (quality: "1080p" | "4K") => Promise<void>;
+  switchCamera: () => Promise<void>;
 };
 
 function CameraControlBridge({ canPublish, onCameraControl }: {
@@ -23,10 +24,11 @@ function CameraControlBridge({ canPublish, onCameraControl }: {
 }) {
   const { localParticipant, isCameraEnabled, isMicrophoneEnabled } = useLocalParticipant();
   const [quality, setQualityState] = useState<"1080p" | "4K">("1080p");
+  const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
 
   const captureOptions = (requested: "1080p" | "4K") => ({
     resolution: requested === "4K" ? VideoPresets.h2160.resolution : VideoPresets.h1080.resolution,
-    facingMode: "user" as const,
+    facingMode,
   });
   const publishOptions = (requested: "1080p" | "4K") => requested === "4K"
     ? { videoEncoding: VideoPresets.h2160.encoding, simulcast: false }
@@ -74,6 +76,16 @@ function CameraControlBridge({ canPublish, onCameraControl }: {
       setQualityState("1080p");
     }
   }, [canPublish, isCameraEnabled, localParticipant]);
+  const switchCamera = useCallback(async () => {
+    if (!canPublish || !isCameraEnabled) return;
+    const publication = localParticipant.getTrackPublication(Track.Source.Camera);
+    const track = publication?.videoTrack;
+    if (!track) throw new Error("Turn your camera on before switching cameras.");
+    const nextFacingMode = facingMode === "user" ? "environment" : "user";
+    await track.restartTrack({ ...captureOptions(quality), facingMode: nextFacingMode });
+    setFacingMode(nextFacingMode);
+  }, [canPublish, isCameraEnabled, localParticipant, facingMode, quality]);
+
   const toggleMicrophone = useCallback(async () => {
     if (!canPublish) return;
     await localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
@@ -87,9 +99,9 @@ function CameraControlBridge({ canPublish, onCameraControl }: {
   }, [canPublish, localParticipant]);
 
   useEffect(() => {
-    onCameraControl?.({ toggle, toggleMicrophone, disableMedia, enabled: isCameraEnabled, microphoneEnabled: isMicrophoneEnabled, canPublish, quality, setQuality });
+    onCameraControl?.({ toggle, toggleMicrophone, disableMedia, enabled: isCameraEnabled, microphoneEnabled: isMicrophoneEnabled, canPublish, quality, setQuality, switchCamera });
     return () => onCameraControl?.(null);
-  }, [toggle, toggleMicrophone, disableMedia, isCameraEnabled, isMicrophoneEnabled, canPublish, quality, setQuality, onCameraControl]);
+  }, [toggle, toggleMicrophone, disableMedia, isCameraEnabled, isMicrophoneEnabled, canPublish, quality, setQuality, switchCamera, onCameraControl]);
 
   return null;
 }
