@@ -24,8 +24,8 @@ export default async function DiscoverPage() {
       </nav>
 
       <section className="authCard profileCard" style={{ width: "100%", maxWidth: "1440px", margin: "24px auto 0", padding: "clamp(20px, 3vw, 42px)", boxSizing: "border-box" }}>
-        <p className="eyebrow">EXPLORE YASUH</p>
-        <h1>Discover YASUH</h1>
+        <p className="eyebrow">ARTIST DISCOVERY</p>
+        <h1>Discover Artists</h1>
         <p className="muted">
           Discover new music, connect with artists and explore record labels.
         </p>
