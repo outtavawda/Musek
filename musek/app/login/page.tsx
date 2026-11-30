@@ -7,7 +7,6 @@ export default function LoginPage({ searchParams }: { searchParams?: { error?: s
       <div className="authGlow authGlowOne" aria-hidden="true" />
       <div className="authGlow authGlowTwo" aria-hidden="true" />
       <section className="authCard" aria-labelledby="login-heading">
-        <Link className="authBrand" href="/" aria-label="YASUH home">YASUH<span>.</span></Link>
         <div className="authIntro">
           <p className="authEyebrow"><span className="authEyebrowDot" /> YOUR MUSIC. YOUR PEOPLE.</p>
           <h1 id="login-heading">Welcome <span>back.</span></h1>
