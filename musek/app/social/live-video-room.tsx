@@ -58,7 +58,7 @@ function CameraControlBridge({ canPublish, onCameraControl }: {
       setQualityState("1080p");
       await localParticipant.setCameraEnabled(true, captureOptions("1080p"), publishOptions("1080p"));
     }
-  }, [canPublish, isCameraEnabled, localParticipant, quality]);
+  }, [canPublish, isCameraEnabled, localParticipant, quality, facingMode]);
 
   const setQuality = useCallback(async (requested: "1080p" | "4K") => {
     if (!canPublish) return;
@@ -75,7 +75,7 @@ function CameraControlBridge({ canPublish, onCameraControl }: {
       await localParticipant.setCameraEnabled(true, captureOptions("1080p"), publishOptions("1080p"));
       setQualityState("1080p");
     }
-  }, [canPublish, isCameraEnabled, localParticipant]);
+  }, [canPublish, isCameraEnabled, localParticipant, facingMode]);
   const switchCamera = useCallback(async () => {
     if (!canPublish || !isCameraEnabled) return;
     const publication = localParticipant.getTrackPublication(Track.Source.Camera);
