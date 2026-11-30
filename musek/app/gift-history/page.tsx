@@ -38,7 +38,7 @@ export default async function GiftHistoryPage() {
   const totalGiftValue = totalCoins / 100;
 
   return (
-    <main className="min-h-screen bg-[#080811] px-5 py-6 text-white sm:px-8 lg:px-12">
+    <main className="yasuh-gift-history-theme min-h-screen bg-[#080811] px-5 py-6 text-white sm:px-8 lg:px-12">
       <div className="mx-auto max-w-5xl">
         <nav className="flex items-center justify-between">
           <Link href="/" className="text-2xl font-black tracking-[-0.08em]">YASUH<span className="text-purple-400">.</span></Link>
