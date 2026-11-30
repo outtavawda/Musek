@@ -22,7 +22,7 @@ function CameraControlBridge({ canPublish, onCameraControl }: {
   onCameraControl?: (control: LiveCameraControl | null) => void;
 }) {
   const { localParticipant, isCameraEnabled, isMicrophoneEnabled } = useLocalParticipant();
-  const [quality, setQualityState] = useState<"1080p" | "4K">("4K");
+  const [quality, setQualityState] = useState<"1080p" | "4K">("1080p");
 
   const captureOptions = (requested: "1080p" | "4K") => ({
     resolution: requested === "4K" ? VideoPresets.h2160.resolution : VideoPresets.h1080.resolution,
