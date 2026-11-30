@@ -400,7 +400,6 @@ export default function FeedClient({
       `}</style>
 
       <header className="feed-topbar">
-        <Link className="feed-logo" href="/">YASUH<span>.</span></Link>
         <nav className="feed-nav" aria-label="Music navigation">
           <Link href="/discover-music">Discover Music</Link>
           <Link href="/fan-dashboard">My Dashboard</Link>
