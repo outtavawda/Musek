@@ -127,7 +127,7 @@ export async function signOut() {
 
   await supabase.auth.signOut();
 
-  redirect("/");
+  redirect("/login?message=You%20have%20been%20logged%20out.");
 }
 
 export async function updateProfile(formData: FormData) {
