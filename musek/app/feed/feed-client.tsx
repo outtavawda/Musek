@@ -402,7 +402,6 @@ export default function FeedClient({
       <header className="feed-topbar">
         <nav className="feed-nav" aria-label="Music navigation">
           <Link href="/discover-music">Discover Music</Link>
-          <Link href="/fan-dashboard">My Dashboard</Link>
         </nav>
       </header>
 
