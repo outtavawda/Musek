@@ -68,10 +68,6 @@ export default async function DiscoverMusicPage() {
     <main className="yasuh-music-discover-theme min-h-screen bg-[#080711] px-4 pb-40 pt-6 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
-          <Link href="/" className="text-2xl font-black tracking-[0.18em] text-white">
-            YASUH<span className="text-fuchsia-500">.</span>
-          </Link>
-
           <nav className="flex flex-wrap items-center gap-2 text-sm">
             <Link href="/feed" className="rounded-full px-4 py-2 text-gray-300 transition hover:bg-white/10 hover:text-white">
               Music Feed
