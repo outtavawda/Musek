@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LiveKitRoom, RoomAudioRenderer, VideoTrack, useLocalParticipant, useParticipants, useTracks } from "@livekit/components-react";
-import { Track, VideoPresets } from "livekit-client";
+import { Track, VideoPresets, type LocalVideoTrack } from "livekit-client";
+import { BackgroundProcessor, supportsBackgroundProcessors } from "@livekit/track-processors";
 import { createClient } from "@/lib/supabase/client";
 import "@livekit/components-styles";
 
@@ -16,6 +17,8 @@ export type LiveCameraControl = {
   quality: "1080p" | "4K";
   setQuality: (quality: "1080p" | "4K") => Promise<void>;
   switchCamera: () => Promise<void>;
+  backgroundEffect: "none" | "blur" | "virtual-background";
+  setBackgroundEffect: (effect: "none" | "blur" | "virtual-background", imagePath?: string) => Promise<void>;
 };
 
 function CameraControlBridge({ canPublish, onCameraControl }: {
@@ -25,6 +28,9 @@ function CameraControlBridge({ canPublish, onCameraControl }: {
   const { localParticipant, isCameraEnabled, isMicrophoneEnabled } = useLocalParticipant();
   const [quality, setQualityState] = useState<"1080p" | "4K">("1080p");
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
+  const [backgroundEffect, setBackgroundEffectState] = useState<"none" | "blur" | "virtual-background">("none");
+  const processorRef = useRef<ReturnType<typeof BackgroundProcessor> | null>(null);
+  const processorTrackRef = useRef<LocalVideoTrack | null>(null);
 
   const captureOptions = (requested: "1080p" | "4K") => ({
     resolution: requested === "4K" ? VideoPresets.h2160.resolution : VideoPresets.h1080.resolution,
@@ -76,6 +82,29 @@ function CameraControlBridge({ canPublish, onCameraControl }: {
       setQualityState("1080p");
     }
   }, [canPublish, isCameraEnabled, localParticipant, facingMode]);
+  const setBackgroundEffect = useCallback(async (effect: "none" | "blur" | "virtual-background", imagePath?: string) => {
+    if (!canPublish || !isCameraEnabled) throw new Error("Turn your camera on after joining the stage to use effects.");
+    if (!supportsBackgroundProcessors()) throw new Error("Background effects are not supported by this browser or device.");
+    if (effect === "virtual-background" && !imagePath) throw new Error("Choose a background image first.");
+    const publication = localParticipant.getTrackPublication(Track.Source.Camera);
+    const videoTrack = publication?.videoTrack;
+    if (!videoTrack) throw new Error("Your camera track is not ready. Try again in a moment.");
+    if (!processorRef.current || processorTrackRef.current !== videoTrack) {
+      const processor = BackgroundProcessor({ mode: "disabled" });
+      await videoTrack.setProcessor(processor);
+      processorRef.current = processor;
+      processorTrackRef.current = videoTrack as LocalVideoTrack;
+    }
+    if (effect === "blur") {
+      await processorRef.current.switchTo({ mode: "background-blur", blurRadius: 12 });
+    } else if (effect === "virtual-background") {
+      await processorRef.current.switchTo({ mode: "virtual-background", imagePath: imagePath! });
+    } else {
+      await processorRef.current.switchTo({ mode: "disabled" });
+    }
+    setBackgroundEffectState(effect);
+  }, [canPublish, isCameraEnabled, localParticipant]);
+
   const switchCamera = useCallback(async () => {
     if (!canPublish || !isCameraEnabled) return;
     const publication = localParticipant.getTrackPublication(Track.Source.Camera);
@@ -99,9 +128,9 @@ function CameraControlBridge({ canPublish, onCameraControl }: {
   }, [canPublish, localParticipant]);
 
   useEffect(() => {
-    onCameraControl?.({ toggle, toggleMicrophone, disableMedia, enabled: isCameraEnabled, microphoneEnabled: isMicrophoneEnabled, canPublish, quality, setQuality, switchCamera });
+    onCameraControl?.({ toggle, toggleMicrophone, disableMedia, enabled: isCameraEnabled, microphoneEnabled: isMicrophoneEnabled, canPublish, quality, setQuality, switchCamera, backgroundEffect, setBackgroundEffect });
     return () => onCameraControl?.(null);
-  }, [toggle, toggleMicrophone, disableMedia, isCameraEnabled, isMicrophoneEnabled, canPublish, quality, setQuality, switchCamera, onCameraControl]);
+  }, [toggle, toggleMicrophone, disableMedia, isCameraEnabled, isMicrophoneEnabled, canPublish, quality, setQuality, switchCamera, backgroundEffect, setBackgroundEffect, onCameraControl]);
 
   return null;
 }
