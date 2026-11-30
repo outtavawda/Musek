@@ -1151,3 +1151,80 @@ a { text-decoration-color: rgba(198,154,53,.45); }
 .yasuh-withdraw-theme .muted{color:#625b50!important}
 .yasuh-withdraw-theme h1,.yasuh-withdraw-theme h2,.yasuh-withdraw-theme h3{color:#24211b!important}
 .yasuh-withdraw-theme a{color:#805f19!important}
+
+/* YASUH artist profile: gold-and-white colour pass only. Preserve layout and behaviour. */
+.yasuh-artist-theme {
+  background: #ffffff !important;
+  color: #24211b !important;
+}
+.yasuh-artist-theme > .pointer-events-none.fixed {
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(198,154,53,.13), transparent 48%),
+    radial-gradient(ellipse at 100% 40%, rgba(198,154,53,.07), transparent 35%) !important;
+}
+.yasuh-artist-theme [class*="bg-[#"],
+.yasuh-artist-theme [class*="bg-black/"],
+.yasuh-artist-theme [class*="bg-white/[0.02]"],
+.yasuh-artist-theme [class*="bg-white/[0.04]"] {
+  background-color: #fffaf0 !important;
+}
+.yasuh-artist-theme [class*="bg-gradient-to-"] {
+  background: linear-gradient(125deg, #ffffff 0%, #fffaf0 58%, #f7efdD 100%) !important;
+}
+.yasuh-artist-theme [class*="from-fuchsia-"],
+.yasuh-artist-theme [class*="via-purple-"],
+.yasuh-artist-theme [class*="to-violet-"] {
+  background: linear-gradient(135deg, #f3dfae 0%, #c69a35 58%, #8f6818 100%) !important;
+}
+.yasuh-artist-theme [class*="text-white"] { color: #24211b !important; }
+.yasuh-artist-theme [class*="text-fuchsia-"],
+.yasuh-artist-theme [class*="text-purple-"],
+.yasuh-artist-theme [class*="text-violet-"] { color: #805f19 !important; }
+.yasuh-artist-theme [class*="text-gray-300"],
+.yasuh-artist-theme [class*="text-gray-400"],
+.yasuh-artist-theme [class*="text-gray-500"] { color: #625b50 !important; }
+.yasuh-artist-theme [class*="border-fuchsia-"],
+.yasuh-artist-theme [class*="border-purple-"],
+.yasuh-artist-theme [class*="border-violet-"],
+.yasuh-artist-theme [class*="border-white/"] { border-color: #e9e1d2 !important; }
+.yasuh-artist-theme [class*="shadow-[0_0_"] { box-shadow: 0 12px 34px rgba(120,88,25,.10) !important; }
+.yasuh-artist-theme .primaryButton,
+.yasuh-artist-theme button.primaryButton {
+  background: linear-gradient(110deg, #e4c477, #b88b2b) !important;
+  color: #24211b !important;
+}
+.yasuh-artist-theme select,
+.yasuh-artist-theme input,
+.yasuh-artist-theme textarea {
+  background: #ffffff !important;
+  color: #24211b !important;
+  border-color: #e9e1d2 !important;
+}
+.yasuh-artist-theme a[class*="text-fuchsia-"],
+.yasuh-artist-theme a[class*="text-purple-"] { color: #805f19 !important; }
+
+/* YASUH gift history: matching white surfaces and metallic-gold accents. */
+.yasuh-gift-history-theme {
+  min-height: 100vh;
+  background: #ffffff !important;
+  color: #24211b !important;
+}
+.yasuh-gift-history-theme [class*="bg-[#"],
+.yasuh-gift-history-theme [class*="bg-white/[0.02]"] {
+  background: #fffaf0 !important;
+}
+.yasuh-gift-history-theme [class*="bg-gradient-to-"] {
+  background: linear-gradient(125deg, #ffffff 0%, #fffaf0 58%, #f7efdd 100%) !important;
+}
+.yasuh-gift-history-theme [class*="bg-purple-"] {
+  background: linear-gradient(120deg, #e4c477, #b88b2b) !important;
+  color: #24211b !important;
+}
+.yasuh-gift-history-theme [class*="text-white"] { color: #24211b !important; }
+.yasuh-gift-history-theme [class*="text-purple-"] { color: #805f19 !important; }
+.yasuh-gift-history-theme [class*="text-gray-300"],
+.yasuh-gift-history-theme [class*="text-gray-400"],
+.yasuh-gift-history-theme [class*="text-gray-500"] { color: #625b50 !important; }
+.yasuh-gift-history-theme [class*="border-purple-"],
+.yasuh-gift-history-theme [class*="border-white/"] { border-color: #e9e1d2 !important; }
+.yasuh-gift-history-theme a[class*="hover:text-white"]:hover { color: #805f19 !important; }
