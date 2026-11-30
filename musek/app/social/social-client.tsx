@@ -44,6 +44,7 @@ export default function SocialClient({ userId, displayName, accountType, avatarU
   const [profileLoading, setProfileLoading] = useState(false);
   const [liveCameraControl, setLiveCameraControl] = useState<LiveCameraControl | null>(null);
   const [cameraMenuOpen, setCameraMenuOpen] = useState(false);
+  const [backgroundImageUrl, setBackgroundImageUrl] = useState("");
   const [videoSessionKey, setVideoSessionKey] = useState(0);
   const [guestLiveKitEnabled, setGuestLiveKitEnabled] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -457,6 +458,24 @@ export default function SocialClient({ userId, displayName, accountType, avatarU
                 <button type="button" disabled={!liveCameraControl?.canPublish || !liveCameraControl.enabled} onClick={() => liveCameraControl?.switchCamera().catch((error: unknown) => setNotice("Could not switch camera: " + (error instanceof Error ? error.message : "This device may not expose another camera.")))} className="mb-2 flex w-full items-center justify-between rounded-lg border border-[#d6b65c]/30 px-3 py-2 text-left text-xs font-bold disabled:opacity-40"><span>Flip camera</span><span>⇄</span></button>
                 <label className="block px-2 text-[9px] font-bold uppercase tracking-wider text-[#f5df9b]/70">Video quality</label>
                 <select aria-label="LIVE camera quality" value={liveCameraControl?.quality || "1080p"} disabled={!liveCameraControl?.canPublish} onChange={(event) => liveCameraControl?.setQuality(event.target.value as "1080p" | "4K").catch((error: unknown) => setNotice("Could not change LIVE quality: " + (error instanceof Error ? error.message : "This device may not support that resolution.")))} className="mt-1 h-9 w-full rounded-lg border border-[#d6b65c]/50 bg-black px-2 text-xs font-bold text-[#f6df9a] disabled:opacity-60"><option value="1080p">1080p · Full HD</option><option value="4K">4K · Ultra HD</option></select>
+                <div className="my-2 border-t border-[#d6b65c]/25 pt-2">
+                  <label className="block px-2 text-[9px] font-bold uppercase tracking-wider text-[#f5df9b]/70">Background effects</label>
+                  <select aria-label="LIVE background effect" value={liveCameraControl?.backgroundEffect || "none"} disabled={!liveCameraControl?.canPublish || !liveCameraControl.enabled} onChange={(event) => liveCameraControl?.setBackgroundEffect(event.target.value as "none" | "blur" | "virtual-background", backgroundImageUrl || undefined).catch((error: unknown) => setNotice(error instanceof Error ? error.message : "Could not apply this background effect."))} className="mt-1 h-9 w-full rounded-lg border border-[#d6b65c]/50 bg-black px-2 text-xs font-bold text-[#f6df9a] disabled:opacity-60"><option value="none">No effect</option><option value="blur">Background blur</option><option value="virtual-background">Green screen / virtual background</option></select>
+                  <label className="mt-2 block cursor-pointer rounded-lg border border-dashed border-[#d6b65c]/50 px-3 py-2 text-center text-[10px] font-bold text-[#f6df9a]">Choose background image
+                    <input type="file" accept="image/*" className="sr-only" disabled={!liveCameraControl?.canPublish || !liveCameraControl.enabled} onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (!file) return;
+                      if (!file.type.startsWith("image/")) { setNotice("Please choose an image file."); return; }
+                      if (file.size > 8 * 1024 * 1024) { setNotice("Choose an image smaller than 8 MB."); return; }
+                      const nextUrl = URL.createObjectURL(file);
+                      if (backgroundImageUrl) URL.revokeObjectURL(backgroundImageUrl);
+                      setBackgroundImageUrl(nextUrl);
+                      liveCameraControl?.setBackgroundEffect("virtual-background", nextUrl).catch((error: unknown) => setNotice(error instanceof Error ? error.message : "Could not load that background image."));
+                      event.currentTarget.value = "";
+                    }}/>
+                  </label>
+                  {backgroundImageUrl && <p className="mt-1 truncate px-2 text-[9px] text-[#f5df9b]/60">Custom background selected</p>}
+                </div>
                 <button type="button" onClick={() => setCameraMenuOpen(false)} className="mt-2 w-full rounded-lg bg-[#d6b65c]/15 px-3 py-2 text-[10px] font-bold">Close settings</button>
               </div>}
             </div>
