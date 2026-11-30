@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function FollowArtist({
@@ -9,12 +10,14 @@ export default function FollowArtist({
 }: {
   artistId: string;
 }) {
+  const router = useRouter();
   const [userId, setUserId] = useState<string | null>(null);
   const [isFan, setIsFan] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followerCount, setFollowerCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [startingMessage, setStartingMessage] = useState(false);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -113,6 +116,26 @@ export default function FollowArtist({
     setSaving(false);
   }
 
+  async function openMessage() {
+    if (!userId || !isFan || !isFollowing || startingMessage) return;
+
+    setStartingMessage(true);
+    setMessage("");
+
+    const supabase = createClient();
+    const { error } = await supabase.rpc("create_direct_conversation", {
+      p_other_user_id: artistId,
+    });
+
+    if (error) {
+      setMessage("Could not open this conversation: " + error.message);
+      setStartingMessage(false);
+      return;
+    }
+
+    router.push("/messages");
+  }
+
   return (
     <div style={{ margin: "20px 0" }}>
       <p style={{ marginBottom: "12px" }}>
@@ -123,24 +146,38 @@ export default function FollowArtist({
       {loading ? (
         <p className="muted">Checking Follow status...</p>
       ) : isFan ? (
-        <button
-          type="button"
-          onClick={toggleFollow}
-          disabled={saving}
-          className="primaryButton"
-        >
-          {saving
-            ? "Please wait..."
-            : isFollowing
-            ? "✓ Following"
-            : "+ Follow Artist"}
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={toggleFollow}
+            disabled={saving}
+            className="primaryButton"
+          >
+            {saving
+              ? "Please wait..."
+              : isFollowing
+              ? "✓ Following"
+              : "+ Follow Artist"}
+          </button>
+
+          {isFollowing && (
+            <button
+              type="button"
+              onClick={openMessage}
+              disabled={startingMessage}
+              className="primaryButton hidden md:inline-flex"
+              style={{ marginTop: "10px", marginLeft: "0" }}
+            >
+              {startingMessage ? "Opening conversation..." : "Message Artist"}
+            </button>
+          )}
+        </>
       ) : (
         <p className="muted">{message}</p>
       )}
 
       {message && isFan && (
-        <p className="muted" style={{ marginTop: "8px" }}>
+        <p className="muted" role="status" style={{ marginTop: "8px" }}>
           {message}
         </p>
       )}
