@@ -6,6 +6,26 @@ import { AccessToken } from "livekit-server-sdk";
 
 export const runtime = "nodejs";
 
+function normalizeLiveKitServerUrl(value: string): string {
+  const parsed = new URL(value.trim());
+
+  if (parsed.protocol === "https:") parsed.protocol = "wss:";
+  else if (parsed.protocol === "http:") parsed.protocol = "ws:";
+
+  const isSecureSocket = parsed.protocol === "wss:";
+  const isLocalSocket = parsed.protocol === "ws:" &&
+    (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1" || parsed.hostname === "[::1]");
+
+  if (!isSecureSocket && !isLocalSocket) {
+    throw new Error("LIVEKIT_URL must use wss:// for secure browser connections.");
+  }
+  if (parsed.username || parsed.password || parsed.search || parsed.hash || (parsed.pathname && parsed.pathname !== "/")) {
+    throw new Error("LIVEKIT_URL must be a WebSocket server origin without credentials, query, or path.");
+  }
+
+  return `${parsed.protocol}//${parsed.host}`;
+}
+
 export async function POST(request: Request) {
   try {
     const cookieStore = cookies();
@@ -47,11 +67,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "This live room is no longer available." }, { status: 404 });
     }
 
-    const livekitUrl = process.env.LIVEKIT_URL;
+    const livekitUrlSetting = process.env.LIVEKIT_URL;
     const apiKey = process.env.LIVEKIT_API_KEY;
     const apiSecret = process.env.LIVEKIT_API_SECRET;
     const missingSettings = [
-      ["LIVEKIT_URL", livekitUrl],
+      ["LIVEKIT_URL", livekitUrlSetting],
       ["LIVEKIT_API_KEY", apiKey],
       ["LIVEKIT_API_SECRET", apiSecret],
     ]
@@ -63,7 +83,7 @@ export async function POST(request: Request) {
       const deploymentBranch = process.env.VERCEL_GIT_COMMIT_REF || "unknown";
       const deploymentCommit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "unknown";
       const settingStatus = {
-        LIVEKIT_URL: Boolean(livekitUrl?.trim()),
+        LIVEKIT_URL: Boolean(livekitUrlSetting?.trim()),
         LIVEKIT_API_KEY: Boolean(apiKey?.trim()),
         LIVEKIT_API_SECRET: Boolean(apiSecret?.trim()),
       };
@@ -78,6 +98,23 @@ export async function POST(request: Request) {
         error: `Live video configuration is incomplete. Missing deployment setting(s): ${missingSettings.join(", ")}. Deployment: ${deploymentEnvironment}; branch: ${deploymentBranch}; commit: ${deploymentCommit}.`,
         missingSettings,
         diagnostic: { deploymentEnvironment, deploymentBranch, deploymentCommit, settingStatus },
+      }, { status: 503 });
+    }
+
+    let livekitUrl: string;
+    try {
+      livekitUrl = normalizeLiveKitServerUrl(livekitUrlSetting!);
+    } catch (error) {
+      console.error("YASUH LiveKit URL configuration is invalid:", error);
+      return NextResponse.json({
+        error: "Live video endpoint is invalid. Set LIVEKIT_URL to the LiveKit WebSocket server address (wss://...).",
+        diagnostic: {
+          deploymentEnvironment: process.env.VERCEL_ENV || "unknown",
+          deploymentBranch: process.env.VERCEL_GIT_COMMIT_REF || "unknown",
+          deploymentCommit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "unknown",
+          livekitUrlPresent: Boolean(livekitUrlSetting?.trim()),
+          livekitUrlScheme: livekitUrlSetting?.trim().match(/^([a-z][a-z0-9+.-]*):\\/\\//i)?.[1]?.toLowerCase() || "unknown",
+        },
       }, { status: 503 });
     }
 
