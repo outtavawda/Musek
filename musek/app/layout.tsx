@@ -22,13 +22,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <body>
         <MusekPlaybackProvider>
+          <GlobalNotifications />
           {children}
           <MobileAppNav />
           <PwaRegistration />
           <PwaInstallPrompt />
           <NativeDeepLinkHandler />
         </MusekPlaybackProvider>
-        <GlobalNotifications />
       </body>
     </html>
   );
