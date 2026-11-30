@@ -51,12 +51,14 @@ export default function GlobalNotifications() {
   }
 
   return (
-    <div className="fixed left-4 top-3 z-[120] flex items-center gap-2 sm:left-6 sm:top-5">
-      <Link href="/" aria-label="YASUH home" className="text-[23px] font-black tracking-[-0.08em] text-stone-900 drop-shadow-none">YASUH<span className="text-amber-700">.</span></Link>
-      <button type="button" onClick={() => setOpen((value) => !value)}
+    <header className="relative z-[120] w-full border-b border-amber-100 bg-white/95">
+      <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="relative flex shrink-0 items-center gap-2">
+          <Link href="/" aria-label="YASUH home" className="text-[23px] font-black tracking-[-0.08em] text-stone-900">YASUH<span className="text-amber-700">.</span></Link>
+          <button type="button" onClick={() => setOpen((value) => !value)}
         aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
-        className="group relative grid h-10 w-10 place-items-center rounded-full border border-amber-300/35 bg-white text-amber-800 shadow-[0_6px_20px_rgba(70,55,25,.12)] transition duration-200 hover:border-amber-200/70 hover:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200">
+        className="group relative grid h-9 w-9 shrink-0 place-items-center rounded-full border border-amber-300/50 bg-amber-50 text-amber-800 transition duration-200 hover:border-amber-500/70 hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200">
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[21px] w-[21px] transition duration-200 group-hover:scale-110 group-hover:text-amber-100" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
           <circle cx="12" cy="10" r="2.5"/>
@@ -64,9 +66,12 @@ export default function GlobalNotifications() {
         {unread > 0 && <span className="absolute -right-1 -top-1 grid h-[21px] min-w-[21px] place-items-center rounded-full border-2 border-white bg-gradient-to-br from-amber-500 via-yellow-600 to-amber-700 px-1 text-[9px] font-black text-white shadow-[0_2px_12px_rgba(198,154,53,.3)]">{unread > 99 ? "99+" : unread}</span>}
       </button>
 
+        </div>
+        {pathname === "/messages" && <p className="shrink-0 text-right text-xs font-black uppercase tracking-[.2em] text-amber-800 sm:text-sm">YASUH Community</p>}
+      </div>
       {open && <>
-        <button aria-label="Close notifications" onClick={() => setOpen(false)} className="fixed inset-0 z-[-1] cursor-default bg-black/15 sm:bg-transparent"/>
-        <section aria-label="Notifications panel" className="absolute left-0 top-full mt-3 w-[min(390px,calc(100vw-32px))] max-w-[calc(100vw-32px)] overflow-hidden rounded-[22px] border border-amber-200 bg-white/95 text-stone-900 shadow-[0_24px_80px_rgba(0,0,0,.65)] backdrop-blur-2xl">
+        <button aria-label="Close notifications" onClick={() => setOpen(false)} className="fixed inset-0 z-[121] cursor-default bg-black/15 sm:bg-transparent"/>
+        <section aria-label="Notifications panel" className="absolute left-4 top-full z-[122] mt-2 w-[min(390px,calc(100vw-32px))] max-w-[calc(100vw-32px)] overflow-hidden rounded-[22px] border border-amber-200 bg-white/95 text-stone-900 shadow-[0_24px_80px_rgba(0,0,0,.2)] backdrop-blur-2xl">
           <div className="flex items-center justify-between border-b border-amber-100 bg-gradient-to-r from-amber-50 via-white to-yellow-50 px-4 py-4">
             <div>
               <div className="flex items-center gap-2"><h2 className="text-[15px] font-extrabold tracking-tight">Notifications</h2><span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-800">YASUH</span></div>
@@ -91,6 +96,6 @@ export default function GlobalNotifications() {
           <div className="border-t border-amber-100 px-4 py-2.5"><p className="text-center text-[9px] font-semibold tracking-wide text-stone-500">YOU'RE CONNECTED TO THE YASUH COMMUNITY</p></div>
         </section>
       </>}
-    </div>
+    </header>
   );
 }
