@@ -297,6 +297,33 @@ export default async function LabelDashboardPage() {
         .labelDashboard .text-yellow-400{color:#fcd34d!important}
         .labelDashboard #label-analytics,.labelDashboard #label-earnings,.labelDashboard #music-releases{scroll-margin-top:24px}
         @media(max-width:640px){.labelDashboard>.mx-auto{padding-left:16px!important;padding-right:16px!important;padding-top:24px!important}.labelDashboard header{align-items:flex-start}.labelDashboard header h1{font-size:34px!important}}
+
+        /* YASUH label dashboard palette — colour-only override.
+           Preserve all existing structure, spacing, typography and interactions. */
+        .labelDashboard{background:#fff!important;color:#24211b!important}
+        .labelDashboard .bg-gray-950,.labelDashboard .bg-gray-900{background:#fffaf0!important}
+        .labelDashboard [class*="bg-purple-"]{background:#fbf6e9!important;color:#805f19!important;box-shadow:none!important}
+        .labelDashboard button[class*="bg-purple-"],.labelDashboard a[class*="bg-purple-"]{background:linear-gradient(110deg,#e4c477,#b88b2b)!important;color:#fff!important}
+        .labelDashboard [class*="text-purple-"],.labelDashboard [class*="text-fuchsia-"]{color:#805f19!important}
+        .labelDashboard [class*="border-purple-"],.labelDashboard [class*="border-fuchsia-"],.labelDashboard .border-gray-800,.labelDashboard .border-gray-700{border-color:#e9e1d2!important}
+        .labelDashboard .text-white{color:#24211b!important}
+        .labelDashboard .text-gray-200,.labelDashboard .text-gray-300,.labelDashboard .text-gray-400,.labelDashboard .text-gray-500{color:#625b50!important}
+        .labelDashboard header{border-color:#e9e1d2!important}
+        .labelDashboard header p:first-child{color:#805f19!important}
+        .labelDashboard header h1{background-image:linear-gradient(100deg,#805f19,#c69a35)!important;-webkit-text-fill-color:transparent!important}
+        .labelDashboard section.rounded-2xl:before{background:linear-gradient(90deg,transparent,rgba(198,154,53,.35),transparent)!important}
+        .labelDashboard section.rounded-2xl{box-shadow:0 12px 34px rgba(72,54,17,.07)!important}
+        .labelDashboard .grid>div.rounded-xl,.labelDashboard [style*="border: 1px solid"]{background:#fff!important;border-color:#e9e1d2!important}
+        .labelDashboard input{background:#fff!important;color:#24211b!important;border-color:#e9e1d2!important}
+        .labelDashboard input::placeholder{color:#8a8175!important}
+        .labelDashboard input:focus{border-color:#c69a35!important}
+        .labelDashboard a.rounded-lg:hover,.labelDashboard button.rounded-lg:hover{border-color:#c69a35!important}
+        .labelDashboard .bg-green-900\/40{background:#edf7ed!important}
+        .labelDashboard .text-green-400{color:#287a45!important}
+        .labelDashboard .text-yellow-400{color:#8a6414!important}
+        .labelDashboard .border-red-500{border-color:#d98b8b!important}
+        .labelDashboard .text-red-400{color:#a43d3d!important}
+        .labelDashboard .bg-red-950{background:#fff1f1!important}
       `}</style>
       <div className="mx-auto max-w-7xl px-6 py-10">
         <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
