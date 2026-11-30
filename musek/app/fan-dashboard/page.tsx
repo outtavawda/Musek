@@ -220,10 +220,7 @@ export default async function FanDashboardPage() {
               <Link href="/profile" className="hidden rounded-xl border border-white/10 px-4 py-2 text-sm font-semibold text-gray-300 transition hover:border-purple-400/40 hover:text-white sm:inline-flex">
                 My Profile
               </Link>
-              <div className="flex gap-2 lg:hidden">
-                <Link href="/feed" className="rounded-xl bg-purple-600 px-4 py-2 text-sm font-bold">
-                  For You
-                </Link>
+              <div className="ml-auto flex justify-end lg:hidden">
                 <form action={signOut}>
                   <button className="rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold">
                     Sign out
