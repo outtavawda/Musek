@@ -1,5 +1,18 @@
 # YASUH mobile release checklist
 
+## Latest verification update — 2026-11-30
+
+- [x] GitHub Actions quality check passed on sandbox commit `91b70bff3f57b2fb900c4530a7ddf309dd73ebce`: dependency install, `npx tsc --noEmit`, and `npm run build` all succeeded. This workflow does not deploy.
+- [x] User confirmed the YASUH web app was added to the iPhone Home Screen and opens as a web app. This does not verify the native iOS build, icon branding, lock-screen audio, or push delivery.
+- [ ] Replace the current generated Apple/PWA icon (still the generic gold location-pin symbol) with the exact owner-approved YASUH orbital music logo and sound-wave artwork.
+- [ ] Physical iPhone background/lock-screen playback, Bluetooth, interruption, and notification delivery remain unverified.
+- [ ] Production Supabase security advisor still reports leaked-password protection disabled, 13 authenticated SECURITY DEFINER functions, and the intentionally public follower-count RPC. The function search paths are hardened; do not blanket-revoke grants.
+- [ ] Supabase staging project `lfzavokylnznhhestsuh` has a separate security-advisor result: five callable SECURITY DEFINER functions (`create_direct_conversation`, `create_group_conversation`, `follow_artist`, `unfollow_artist`, `get_artist_follower_count`). The staging follower-count function currently counts by artist ID without the production function's public-artist check; review and reconcile staging separately before using it for testing. No database changes were made.
+- [ ] The privileged-RPC negative/positive test plan exists, but its cases have not been executed with disposable staging accounts.
+- [ ] Supabase documentation states leaked-password protection is Pro-plan-and-above; current Free-plan limitation remains open.
+- [ ] Responsive route audit, real Android device testing, APNs/FCM delivery, Apple signing/TestFlight, and legal/store-release gates remain open.
+
+
 ## Verified status — 2026-11-25
 
 Latest native generation workflow: **successful** on `square-sandbox` at commit `be595c09adbbfb39aa9b6b01115a71e4e35a0a5c`.
