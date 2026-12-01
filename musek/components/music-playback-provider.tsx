@@ -50,12 +50,17 @@ export default function MusekPlaybackProvider({ children }: { children: ReactNod
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [expanded, setExpanded] = useState(false);
+  // Preserve the listener's playback intent across transient network pauses.
+  const wantsPlaybackRef = useRef(false);
+  const networkInterruptedRef = useRef(false);
 
   const setQueue = useCallback((songs: MusekSong[]) => {
     setQueueState(songs.filter(song => !!song.audioUrl));
   }, []);
 
   const playSong = useCallback((song: MusekSong, songs?: MusekSong[]) => {
+    wantsPlaybackRef.current = true;
+    networkInterruptedRef.current = false;
     if (songs) setQueueState(songs.filter(item => !!item.audioUrl));
     else setQueueState(current => current.some(item => item.id === song.id) ? current : [song]);
     setCurrentSong(song);
@@ -65,6 +70,8 @@ export default function MusekPlaybackProvider({ children }: { children: ReactNod
 
   const nextSong = useCallback(() => {
     if (!queue.length) return;
+    wantsPlaybackRef.current = true;
+    networkInterruptedRef.current = false;
     const index = queue.findIndex(song => song.id === currentSong?.id);
     setCurrentSong(queue[index < 0 ? 0 : (index + 1) % queue.length]);
     setIsPlaying(true);
@@ -72,6 +79,8 @@ export default function MusekPlaybackProvider({ children }: { children: ReactNod
 
   const previousSong = useCallback(() => {
     if (!queue.length) return;
+    wantsPlaybackRef.current = true;
+    networkInterruptedRef.current = false;
     const index = queue.findIndex(song => song.id === currentSong?.id);
     setCurrentSong(queue[index < 0 ? queue.length - 1 : (index - 1 + queue.length) % queue.length]);
     setIsPlaying(true);
@@ -89,15 +98,26 @@ export default function MusekPlaybackProvider({ children }: { children: ReactNod
 
   const togglePlayback = useCallback(() => {
     if (Capacitor.getPlatform() === "android") {
-      if (isPlaying) void MusekNativePlayback.pause();
-      else void MusekNativePlayback.resume();
+      if (isPlaying) {
+        wantsPlaybackRef.current = false;
+        void MusekNativePlayback.pause();
+      } else {
+        wantsPlaybackRef.current = true;
+        void MusekNativePlayback.resume();
+      }
       setIsPlaying(value => !value);
       return;
     }
     const audio = audioRef.current;
     if (!audio) return;
-    if (audio.paused) void audio.play().catch(() => setIsPlaying(false));
-    else audio.pause();
+    if (audio.paused) {
+      wantsPlaybackRef.current = true;
+      void audio.play().catch(() => setIsPlaying(false));
+    } else {
+      wantsPlaybackRef.current = false;
+      networkInterruptedRef.current = false;
+      audio.pause();
+    }
   }, [isPlaying]);
 
   const seek = useCallback((seconds: number) => {
@@ -241,6 +261,58 @@ export default function MusekPlaybackProvider({ children }: { children: ReactNod
     };
   }, [heartbeat, queue]);
 
+  // Retry playback after the browser reports that network connectivity has returned.
+  // Only resume audio the listener was already trying to hear; intentional pauses are respected.
+  useEffect(() => {
+    if (Capacitor.getPlatform() === "android") return;
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    let resumePending = false;
+    const attemptResume = () => {
+      if (!resumePending || !networkInterruptedRef.current || !wantsPlaybackRef.current) return;
+      if (!navigator.onLine || audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) return;
+      if (!audio.paused) {
+        resumePending = false;
+        networkInterruptedRef.current = false;
+        return;
+      }
+      void audio.play().then(() => {
+        resumePending = false;
+        networkInterruptedRef.current = false;
+      }).catch(error => {
+        // iOS can still require a fresh user gesture in some recovery states.
+        // Keep the intent so a later canplay/online event can retry at the same position.
+        setIsPlaying(false);
+        console.warn("YASUH could not automatically resume after network recovery", error);
+      });
+    };
+    const markInterrupted = () => {
+      if (!wantsPlaybackRef.current) return;
+      networkInterruptedRef.current = true;
+      resumePending = true;
+    };
+    const onOffline = () => markInterrupted();
+    const onOnline = () => attemptResume();
+    const onReady = () => attemptResume();
+
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
+    audio.addEventListener("canplay", onReady);
+    audio.addEventListener("canplaythrough", onReady);
+    audio.addEventListener("stalled", markInterrupted);
+    audio.addEventListener("error", markInterrupted);
+
+    return () => {
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("online", onOnline);
+      audio.removeEventListener("canplay", onReady);
+      audio.removeEventListener("canplaythrough", onReady);
+      audio.removeEventListener("stalled", markInterrupted);
+      audio.removeEventListener("error", markInterrupted);
+    };
+  }, []);
+
   useEffect(() => {
     if (!currentSong || !isPlaying) return;
     void startSession();
@@ -253,8 +325,15 @@ export default function MusekPlaybackProvider({ children }: { children: ReactNod
       title: currentSong.title, artist: currentSong.artistName, album: "MUSEK",
       artwork
     });
-    navigator.mediaSession.setActionHandler("play", () => { void audioRef.current?.play(); });
-    navigator.mediaSession.setActionHandler("pause", () => audioRef.current?.pause());
+    navigator.mediaSession.setActionHandler("play", () => {
+      wantsPlaybackRef.current = true;
+      void audioRef.current?.play().catch(() => setIsPlaying(false));
+    });
+    navigator.mediaSession.setActionHandler("pause", () => {
+      wantsPlaybackRef.current = false;
+      networkInterruptedRef.current = false;
+      audioRef.current?.pause();
+    });
     navigator.mediaSession.setActionHandler("previoustrack", previousSong);
     navigator.mediaSession.setActionHandler("nexttrack", skipCurrentSong);
     navigator.mediaSession.setActionHandler("seekbackward", details => { if (audioRef.current) audioRef.current.currentTime = Math.max(0, audioRef.current.currentTime - (details.seekOffset || 10)); });
