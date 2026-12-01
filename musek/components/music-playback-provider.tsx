@@ -293,7 +293,26 @@ export default function MusekPlaybackProvider({ children }: { children: ReactNod
       resumePending = true;
     };
     const onOffline = () => markInterrupted();
-    const onOnline = () => attemptResume();
+    const onOnline = () => {
+      if (!wantsPlaybackRef.current) return;
+      // A failed offline request can leave the media element in an error state,
+      // so explicitly reload the current source when connectivity returns.
+      networkInterruptedRef.current = true;
+      resumePending = true;
+      if (audio.error || audio.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+        const resumeAt = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+        const restorePosition = () => {
+          if (resumeAt > 0 && Number.isFinite(audio.duration) && resumeAt < audio.duration) {
+            try { audio.currentTime = resumeAt; } catch {}
+          }
+          attemptResume();
+        };
+        audio.addEventListener("loadedmetadata", restorePosition, { once: true });
+        audio.load();
+      } else {
+        attemptResume();
+      }
+    };
     const onReady = () => attemptResume();
 
     window.addEventListener("offline", onOffline);
