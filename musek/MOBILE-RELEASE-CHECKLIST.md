@@ -1,11 +1,13 @@
 # YASUH mobile release checklist
 
-## Latest verification update — 2026-11-30
+## Latest verification update — 2026-12-02
 
 - [x] GitHub Actions quality check passed on sandbox commit `91b70bff3f57b2fb900c4530a7ddf309dd73ebce`: dependency install, `npx tsc --noEmit`, and `npm run build` all succeeded. This workflow does not deploy.
-- [x] User confirmed the YASUH web app was added to the iPhone Home Screen and opens as a web app. This does not verify the native iOS build, icon branding, lock-screen audio, or push delivery.
+- [x] User confirmed the YASUH web app was added to the iPhone Home Screen and opens as a web app.
+- [x] Physical iPhone PWA playback checks confirmed by the user: music continues with the screen locked; Lock Screen metadata and controls appear; 10-second rewind and pause/play work; playback continues across YASUH page navigation; Bluetooth output works; playback resumes after a phone-call interruption.
+- [x] User confirmed automatic audio recovery after an Airplane Mode/network interruption on the latest `square-sandbox` Preview deployment (commit `4fd8bacd63e4aa5dcd5c5b29234d8224464bcbbf`): after connectivity returned, interrupted audio resumed automatically without manually pressing Play.
 - [ ] Replace the current generated Apple/PWA icon (still the generic gold location-pin symbol) with the exact owner-approved YASUH orbital music logo and sound-wave artwork.
-- [ ] Physical iPhone background/lock-screen playback, Bluetooth, interruption, and notification delivery remain unverified.
+- [ ] iPhone push-notification opt-in and actual notification delivery remain unverified. The user found the Profile push control on production `yasuh.ca`, but it displayed “push button is not configure yet”; the VAPID public key was found in Vercel with Preview-only environment selection. User approved adding push variables to Production, but the save/complete configuration has not yet been confirmed.
 - [ ] Production Supabase security advisor still reports leaked-password protection disabled, 13 authenticated SECURITY DEFINER functions, and the intentionally public follower-count RPC. The function search paths are hardened; do not blanket-revoke grants.
 - [ ] Supabase staging project `lfzavokylnznhhestsuh` has a separate security-advisor result: five callable SECURITY DEFINER functions (`create_direct_conversation`, `create_group_conversation`, `follow_artist`, `unfollow_artist`, `get_artist_follower_count`). The staging follower-count function currently counts by artist ID without the production function's public-artist check; review and reconcile staging separately before using it for testing. No database changes were made.
 - [ ] The privileged-RPC negative/positive test plan exists, but its cases have not been executed with disposable staging accounts.
@@ -98,7 +100,7 @@ The app's iOS bundle identifier must match the APNs topic, and the Firebase proj
 
 The shared player remains app-wide. On Android, the native playback bridge routes music through an AndroidX Media3 ExoPlayer hosted by a MediaSessionService, with a native media notification, lock-screen controls, queue metadata, and play/pause/seek synchronization to the YASUH player. The native generation workflow copies and registers the service and adds its Media3 dependencies.
 
-On iOS, the native generation script enables the audio background mode and configures AVAudioSession for the playback category. The web player continues to publish Media Session metadata and transport actions. This configuration is implemented but is not yet certified on a physical iPhone. Both platforms must be tested with the screen locked, app backgrounded, Bluetooth connected, an incoming call, and a network interruption.
+On iOS, the native generation script enables the audio background mode and configures AVAudioSession for the playback category. The web player continues to publish Media Session metadata and transport actions. The user has now verified the iPhone Home Screen PWA on physical hardware: screen-locked/background playback, Lock Screen metadata and controls, seek/pause/play, navigation continuity, Bluetooth output, phone-call interruption recovery, and automatic recovery after network reconnection all passed in the user's tests. These results verify the PWA path, not a signed native iOS app. Native iOS installation and push delivery still require separate verification.
 
 ## Responsive route audit
 
