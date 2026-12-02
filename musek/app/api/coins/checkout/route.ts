@@ -96,13 +96,11 @@ export async function POST(request: Request) {
         ? "https://connect.squareup.com"
         : "https://connect.squareupsandbox.com";
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
     if (
       !accessToken ||
       !locationId ||
-      !serviceKey ||
-      !siteUrl
+      !serviceKey
     ) {
       return NextResponse.json(
         { error: "Payment server configuration is incomplete." },
@@ -147,7 +145,7 @@ export async function POST(request: Request) {
             ],
           },
           checkout_options: {
-            redirect_url: `${siteUrl}/dashboard?coinPurchase=returned`,
+            redirect_url: `${new URL(request.url).origin}/dashboard?coinPurchase=returned`,
           },
         }),
       }
