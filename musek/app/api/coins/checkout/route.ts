@@ -1,6 +1,5 @@
 
 import { NextResponse } from "next/server";
-import { randomUUID } from "crypto";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import type { CookieOptions } from "@supabase/ssr";
@@ -73,6 +72,14 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const packageKey = String(body.package);
+    const idempotencyKey = String(body.idempotencyKey || "");
+
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)) {
+      return NextResponse.json(
+        { error: "Invalid checkout request. Please try again." },
+        { status: 400 }
+      );
+    }
 
     if (
       !Object.prototype.hasOwnProperty.call(
@@ -129,13 +136,13 @@ export async function POST(request: Request) {
           "Square-Version": "2026-09-16",
         },
         body: JSON.stringify({
-          idempotency_key: randomUUID(),
+          idempotency_key: idempotencyKey,
           order: {
             location_id: locationId,
             reference_id: user.id,
             line_items: [
               {
-                name: `${selectedPackage.coins} MUSEK Coins`,
+                name: `${selectedPackage.coins} YASUH Coins`,
                 quantity: "1",
                 base_price_money: {
                   amount: selectedPackage.amount,
@@ -177,12 +184,28 @@ export async function POST(request: Request) {
       });
 
     if (purchaseError) {
-      console.error("Purchase record error:", purchaseError);
+      // A repeated request with the same Square idempotency key returns the
+      // same payment link/order. Accept its existing matching pending row.
+      const { data: existingPurchase, error: lookupError } = await admin
+        .from("coin_purchases")
+        .select("user_id, coins, amount_cad, status")
+        .eq("square_order_id", squareData.payment_link.order_id)
+        .maybeSingle();
 
-      return NextResponse.json(
-        { error: "Could not save the purchase record." },
-        { status: 500 }
-      );
+      const matchesExistingRequest =
+        !lookupError &&
+        existingPurchase?.user_id === user.id &&
+        Number(existingPurchase.coins) === selectedPackage.coins &&
+        Number(existingPurchase.amount_cad) === selectedPackage.amount / 100 &&
+        existingPurchase.status === "pending";
+
+      if (!matchesExistingRequest) {
+        console.error("Purchase record error:", purchaseError);
+        return NextResponse.json(
+          { error: "Could not safely confirm this purchase. Please contact support before trying again." },
+          { status: 409 }
+        );
+      }
     }
 
     return NextResponse.json({
