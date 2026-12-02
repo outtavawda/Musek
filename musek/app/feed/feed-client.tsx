@@ -426,6 +426,11 @@ export default function FeedClient({
         .feed-empty h2{color:#24211b!important}
         .feed-empty>div{color:#a77b22!important}
         @media(max-width:760px){.musek-feed{background:#fff}}
+
+        /* Ensure the Music Feed introduction and discovery badge use YASUH gold + white. */
+        .feed-intro{background:linear-gradient(110deg,#fffdf8 0%,#fff 58%,#f8efd9 100%)}
+        .feed-kicker{color:#9b741e}
+        .feed-pill{background:linear-gradient(110deg,#fff8df 0%,#e8cb78 42%,#c69a35 100%);border-color:#c69a35;color:#fff;box-shadow:0 4px 14px rgba(166,125,34,.16)}
       `}</style>
 
       <header className="feed-topbar">
