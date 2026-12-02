@@ -260,7 +260,7 @@ export default async function FanDashboardPage() {
               <p className={label}>AVAILABLE COINS</p>
               <p className="mt-3 text-4xl font-black tabular-nums">{coinBalance.toLocaleString("en-CA")}</p>
               <p className={`${muted} mt-2`}>Ready to support your favourite artists</p>
-              <Link href="/buy-coins" className="mt-5 inline-flex rounded-xl bg-purple-600 px-4 py-2.5 text-sm font-bold hover:bg-purple-500">
+              <Link href="/buy-coins" className="mt-5 inline-flex rounded-xl border border-[#f5df9b] bg-[linear-gradient(110deg,#fff4c2_0%,#e7c45b_16%,#b8860b_38%,#f8e7a0_54%,#c99a24_72%,#8d6410_100%)] px-4 py-2.5 text-sm font-extrabold text-white shadow-[0_3px_14px_rgba(184,134,11,.28),inset_0_1px_0_rgba(255,255,255,.8)] transition hover:-translate-y-0.5 hover:brightness-110">
                 Buy Coins
               </Link>
             </div>
