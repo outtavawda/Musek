@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 
 const packages = [
@@ -26,8 +26,11 @@ export default function BuyCoinsPage() {
   const [selectedPackage, setSelectedPackage] = useState(100);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const checkoutKeyRef = useRef<string | null>(null);
 
   async function handlePurchase() {
+    if (loading) return;
+
     setLoading(true);
     setError("");
 
@@ -39,6 +42,9 @@ export default function BuyCoinsPage() {
         },
         body: JSON.stringify({
           package: String(selectedPackage),
+          idempotencyKey:
+            checkoutKeyRef.current ??
+            (checkoutKeyRef.current = crypto.randomUUID()),
         }),
       });
 
@@ -124,7 +130,12 @@ export default function BuyCoinsPage() {
               <button
                 key={item.coins}
                 type="button"
-                onClick={() => setSelectedPackage(item.coins)}
+                onClick={() => {
+                  if (selectedPackage !== item.coins) {
+                    checkoutKeyRef.current = null;
+                    setSelectedPackage(item.coins);
+                  }
+                }}
                 style={{
                   flex: "1 1 180px",
                   maxWidth: "260px",
