@@ -55,7 +55,7 @@ export default async function FanDashboardPage() {
   const [walletResult, purchasesResult, followsResult, listeningResult] =
     await Promise.all([
       supabase
-        .from("fan_coin_wallet")
+        .from("fan_coin_wallets")
         .select("coin_balance, total_coins_purchased")
         .eq("user_id", user.id)
         .maybeSingle(),
