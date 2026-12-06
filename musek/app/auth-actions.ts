@@ -28,7 +28,7 @@ export async function signUp(formData: FormData) {
         display_name: displayName,
         account_type: accountType
       },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || ""}/auth/callback`
+      emailRedirectTo: `${(process.env.NEXT_PUBLIC_SITE_URL || "https://yasuh.ca").replace(/\/$/, "")}/auth/callback`
     }
   });
 
