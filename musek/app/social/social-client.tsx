@@ -7,7 +7,6 @@ import LiveVideoRoom, { type LiveCameraControl } from "./live-video-room";
 import LiveRoomJoinRequests from "./live-room-join-requests";
 import GuestInvites from "./guest-invites";
 import LiveGifts from "./live-gifts";
-import SocialFeed from "./social-feed";
 
 type Room = {
   id: string;
@@ -350,7 +349,7 @@ export default function SocialClient({ userId, displayName, accountType, avatarU
     <div className="yasuh-social-theme relative min-h-[100dvh] w-full bg-[#080811] pb-24 text-white">
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#080811]/95 px-4 py-3 backdrop-blur-xl sm:rounded-b-2xl">
         <div className="flex items-center gap-2"><span className="rounded-full bg-fuchsia-500/15 px-2 py-1 text-[9px] font-black tracking-widest text-fuchsia-200">LIVE</span></div>
-        <div className="flex items-center gap-3 text-xs"><Link href="/dashboard" className="text-gray-400 hover:text-white">Dashboard</Link><Link href="/profile" className="rounded-full border border-white/10 px-3 py-2 font-semibold">Profile</Link></div>
+        <div className="flex items-center gap-3 text-xs"><Link href="/social" className="text-gray-400 hover:text-white">Social</Link><Link href="/dashboard" className="text-gray-400 hover:text-white">Dashboard</Link><Link href="/profile" className="rounded-full border border-white/10 px-3 py-2 font-semibold">Profile</Link></div>
       </header>
 
       <main className="yasuh-social-theme px-3 pt-5 sm:px-0 sm:pt-7">
@@ -375,7 +374,6 @@ export default function SocialClient({ userId, displayName, accountType, avatarU
         </section>
 
         <GuestInvites userId={userId} room={selected} onJoinRoom={(room) => { setSelected(room); setNotice("Guest invitation accepted. You are joining the live room."); }} />
-        <SocialFeed userId={userId} displayName={displayName} avatarUrl={avatarUrl} />
 
         <section id="live-rooms" className="mt-7">
           <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-extrabold">Recommended lives</h2><span className="text-[10px] text-gray-500">Explore creators</span></div>
@@ -516,6 +514,7 @@ export default function SocialClient({ userId, displayName, accountType, avatarU
       </main>
       <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-white/10 bg-[#0b0a12]/95 px-2 py-3 backdrop-blur-xl sm:hidden">
         <Link href="/feed" className="flex flex-col items-center gap-1 text-[9px] text-gray-400"><span className="text-lg">♫</span>Music</Link>
+        <Link href="/social" className="flex flex-col items-center gap-1 text-[9px] text-gray-400"><span className="text-lg">◎</span>Social</Link>
         <a href="#live-rooms" className="flex flex-col items-center gap-1 text-[9px] font-bold text-fuchsia-300"><span className="text-lg">◉</span>Discover</a>
         <button onClick={() => document.getElementById("start-room")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="yasuh-live-cta flex flex-col items-center gap-1 rounded-lg px-2 py-1 text-[9px] font-bold border border-[#f5df9b] bg-[linear-gradient(110deg,#fff4c2_0%,#e7c45b_16%,#b8860b_38%,#f8e7a0_54%,#c99a24_72%,#8d6410_100%)] text-white shadow-[0_3px_14px_rgba(184,134,11,.28),inset_0_1px_0_rgba(255,255,255,.8)] transition hover:-translate-y-0.5 hover:brightness-110"><span className="grid h-8 w-10 place-items-center rounded-lg border border-[#f5df9b] bg-gradient-to-b from-[#fff4c2] via-[#c99a24] to-[#8d6410] text-xl text-white shadow-[inset_0_1px_0_rgba(255,255,255,.8)]">＋</span>Go LIVE</button>
         <Link href="/profile" className="flex flex-col items-center gap-1 text-[9px] text-gray-400"><span className="text-lg">●</span>Profile</Link>
