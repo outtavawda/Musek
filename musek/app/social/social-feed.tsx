@@ -9,6 +9,7 @@ const ALLOWED_SOCIAL_MEDIA_TYPES = [
   "image/webp",
   "video/mp4",
   "video/webm",
+  "video/quicktime",
 ];
 
 type Post = {
@@ -98,7 +99,7 @@ export default function SocialFeed({ userId, displayName, avatarUrl }: {
       return;
     }
     if (file && !ALLOWED_SOCIAL_MEDIA_TYPES.includes(file.type)) {
-      setNotice("Use a JPG, PNG or WebP photo, or an MP4/WebM video.");
+      setNotice("Use a JPG, PNG, WebP or GIF photo, or an MP4, WebM or MOV video.");
       return;
     }
     if (file && file.size > 100 * 1024 * 1024) {
@@ -224,7 +225,7 @@ export default function SocialFeed({ userId, displayName, avatarUrl }: {
             <input
               id="musek-social-media"
               type="file"
-              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+              accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
               className="sr-only"
               onChange={e => {
                 const selectedFile = e.target.files?.[0] || null;
@@ -235,7 +236,7 @@ export default function SocialFeed({ userId, displayName, avatarUrl }: {
                 if (!ALLOWED_SOCIAL_MEDIA_TYPES.includes(selectedFile.type)) {
                   setFile(null);
                   e.target.value = "";
-                  setNotice("Unsupported file type. Use JPG, PNG or WebP photos, or MP4/WebM videos.");
+                  setNotice("Unsupported file type. Use JPG, PNG, WebP or GIF photos, or MP4, WebM or MOV videos.");
                   return;
                 }
                 if (selectedFile.size > 100 * 1024 * 1024) {
